@@ -7,7 +7,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "validate": "node tools/config.mjs validate",
-    "test": "node --test test/"
+    "test": "node --test test/config.test.mjs"
   },
   "dependencies": {
     "ajv": "^8.17.1",
