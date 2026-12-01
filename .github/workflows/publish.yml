@@ -16,6 +16,8 @@ jobs:
   sign:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # CONFIG_SIGNING_KEY is an environment secret; the environment allows only main.
+    environment: config-signing
     outputs:
       signed: ${{ steps.check.outputs.signed }}
     steps:

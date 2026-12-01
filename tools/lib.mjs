@@ -92,6 +92,7 @@ function listFiles(dir, base = dir) {
 function schemaFor(path) {
   if (path === META_FILE) return { schema: 'meta' };
   if (path === 'fingerprints.json') return { schema: 'fingerprints' };
+  if (path === 'unknown-bike-hints.json') return { schema: 'unknown-bike-hints' };
   if (path === 'features.json') return { schema: 'features' };
   let m = /^drivers\/([a-z0-9-]+)\.json$/.exec(path);
   if (m) return { schema: 'driver', nameField: 'id', name: m[1] };
