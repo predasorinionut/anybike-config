@@ -13,7 +13,7 @@
     "files": {
       "type": "object",
       "minProperties": 1,
-      "propertyNames": { "pattern": "^[a-z0-9_./-]+\\.json$" },
+      "propertyNames": { "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*\\.json$", "not": { "const": "manifest.json" } },
       "additionalProperties": {
         "type": "object",
         "required": ["sha256", "size"],

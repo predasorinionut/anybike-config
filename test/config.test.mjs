@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { verify, createPublicKey } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { after, before, describe, test } from 'node:test';
 import {
-  ROOT, canonicalize, generateKeyPair, publicKeyFromPrivate, signConfig, validateSources, verifyDist,
+  ROOT, canonicalize, generateKeyPair, publicKeyFromPrivate, resolveInside, signConfig, validateSources, verifyDist,
 } from '../tools/lib.mjs';
 
 const CLI = join(ROOT, 'tools', 'config.mjs');
@@ -154,5 +155,64 @@ describe('command line', () => {
     assert.ok(!r.stdout.includes(keys.privateKey) && !r.stderr.includes(keys.privateKey));
     const v = run(['verify', '--public-key', keys.publicKey, '--dir', out]);
     assert.equal(v.status, 0, v.stderr);
+  });
+});
+
+describe('fingerprints', () => {
+  const write = async (name, data) => {
+    const dir = freshSources(name);
+    writeFileSync(join(dir, 'fingerprints.json'), JSON.stringify(data));
+    return validateSources(dir);
+  };
+  const entry = (match, extra = {}) => ({ driverId: 'x', priority: 1, match, ...extra });
+  test('16-bit and 128-bit UUIDs, nulls and unknown properties are accepted', async () => {
+    assert.deepEqual(await write('fp-ok', [
+      entry({ serviceUuids: ['1826', '00001826-0000-1000-8000-00805f9b34fb'], namePattern: null, manufacturerId: null }, { future: 1 }),
+      entry({ serviceUuids: null, namePattern: '^Foo', manufacturerId: 89 }, { minAppVersion: '1.2.0' }),
+      { unknownBikeHint: { namePattern: '^Bar' } },
+    ]), []);
+  });
+  test('a malformed UUID or a missing priority is rejected', async () => {
+    assert.notDeepEqual(await write('fp-bad-uuid', [entry({ serviceUuids: ['18'] })]), []);
+    assert.notDeepEqual(await write('fp-no-priority', [{ driverId: 'x', match: {} }]), []);
+  });
+  test('the object form of the earlier draft is rejected', async () => {
+    assert.notDeepEqual(await write('fp-object', { drivers: [] }), []);
+  });
+});
+
+describe('manifest paths', () => {
+  const badPaths = ['../x.json', '/x.json', 'a//b.json', './x.json', 'manifest.json', 'a/../b.json', 'A.json', 'x.txt'];
+  for (const path of badPaths) {
+    test(`resolveInside rejects ${path}`, () => {
+      assert.throws(() => resolveInside(join(work, 'dir'), path));
+    });
+    test(`verify rejects a manifest listing ${path}`, async () => {
+      const out = join(work, `bad-path-${badPaths.indexOf(path)}`);
+      cpSync(await signed(`bp-${badPaths.indexOf(path)}`), out, { recursive: true });
+      const manifest = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'));
+      manifest.files[path] = { sha256: 'a'.repeat(64), size: 1 };
+      writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest));
+      const errors = await verifyDist(out, keys.publicKey);
+      assert.ok(errors.length > 0 && errors.every((e) => e.startsWith('manifest.json:')), errors.join('; '));
+    });
+  }
+  test('nested lowercase paths are accepted', () => {
+    assert.ok(resolveInside(join(work, 'dir'), 'drivers/ftms.json').endsWith('drivers/ftms.json'));
+  });
+});
+
+describe('test vector for core/config', () => {
+  const vec = JSON.parse(readFileSync(join(ROOT, 'test', 'vectors', 'canonical-v1.json'), 'utf8'));
+  test('canonical bytes are exactly as recorded', () => {
+    const canonical = canonicalize(vec.unsignedManifest);
+    assert.equal(canonical, vec.canonicalJson);
+    assert.equal(Buffer.from(canonical, 'utf8').toString('hex'), vec.canonicalUtf8Hex);
+  });
+  test('the recorded signature verifies with the recorded test public key', () => {
+    const pub = createPublicKey({
+      key: { kty: 'OKP', crv: 'Ed25519', x: Buffer.from(vec.testPublicKey, 'base64').toString('base64url') }, format: 'jwk',
+    });
+    assert.ok(verify(null, Buffer.from(vec.canonicalJson, 'utf8'), pub, Buffer.from(vec.signature, 'base64')));
   });
 });

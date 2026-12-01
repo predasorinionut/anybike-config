@@ -21,7 +21,7 @@ Published at `https://predasorinionut.github.io/anybike-config/`: every file in 
 1. Branch from `main`, edit files under `config/`.
 2. Run `npm ci`, then `npm run validate` and `npm test`.
 3. Open a PR. CI validates every file against its schema. Review it like code.
-4. When the PR is merged, the Publish workflow validates, signs with the secret `CONFIG_SIGNING_KEY` and publishes to GitHub Pages. The config version is the workflow run number.
+4. When the PR is merged, the Publish workflow validates, signs with the secret `CONFIG_SIGNING_KEY` and publishes to GitHub Pages. The config version is the workflow run number, which restarts if the workflow file is renamed, and re-running an old run republishes old content.
 
 Rules for schema and content changes:
 
@@ -36,6 +36,10 @@ Rules for schema and content changes:
 `manifest.json` has `schemaVersion`, `configVersion`, `minAppVersion`, `generatedAt`, `keyId`, `files` (path to `sha256` and `size`) and `signature`.
 
 The signature is Ed25519 over the canonical JSON of the manifest without the `signature` field: keys sorted by code point at every level, no whitespace, UTF-8, integers only. The app rebuilds these bytes from the parsed manifest, verifies the signature with its embedded public key, then checks the hash of every file. Any mismatch rejects the whole config and the app keeps the last valid one.
+
+Every manifest value, including any field added later, must be an ASCII string or an integer: no floats, no non-ASCII text, so the canonical bytes are the same in every language. The app must reject a manifest that contains duplicate object keys, since parsers disagree on which one wins.
+
+A fixed test vector for `core/config` is in `test/vectors/canonical-v1.json`: an unsigned manifest, its canonical JSON and UTF-8 bytes (hex), a signature and the matching test public key. The test key pair was generated once and its private key discarded; it is test-only and is not the production key.
 
 Keys are base64: the public key is the raw 32 bytes, the private key is PKCS#8 DER on one line.
 
@@ -68,7 +72,7 @@ Done once, by the repository owner, on the Mac. Nothing here is automated, and n
 
 2. Copy the public key printed on the terminal (`public key: ...`) and give it to the app repository, which embeds it.
 3. In the repository settings, Pages, set Source to "GitHub Actions".
-4. Run the Publish workflow (push to `main`, or "Re-run" on the latest run).
+4. Start the first publish with "Run workflow" (`workflow_dispatch`) or a push to `main`; do not re-run an old run.
 
 Until the secret exists, the Publish workflow ends with a warning and publishes nothing. It never publishes unsigned output.
 

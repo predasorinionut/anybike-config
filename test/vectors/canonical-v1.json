@@ -1,0 +1,24 @@
+{
+  "_note": "TEST VECTOR ONLY. The key pair was generated once for this file and the private key was discarded. This public key is NOT the production key and must never be embedded in the app outside tests.",
+  "testPublicKey": "RPsDComUj60vock73+LGr2eg+bUW8dhWcExCkiL/kc0=",
+  "unsignedManifest": {
+    "schemaVersion": 1,
+    "configVersion": 42,
+    "minAppVersion": "1.0.0",
+    "generatedAt": "2026-01-02T03:04:05.000Z",
+    "keyId": "test-key",
+    "files": {
+      "features.json": {
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "size": 10
+      },
+      "drivers/ftms.json": {
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "size": 20
+      }
+    }
+  },
+  "canonicalJson": "{\"configVersion\":42,\"files\":{\"drivers/ftms.json\":{\"sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"size\":20},\"features.json\":{\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":10}},\"generatedAt\":\"2026-01-02T03:04:05.000Z\",\"keyId\":\"test-key\",\"minAppVersion\":\"1.0.0\",\"schemaVersion\":1}",
+  "canonicalUtf8Hex": "7b22636f6e66696756657273696f6e223a34322c2266696c6573223a7b22647269766572732f66746d732e6a736f6e223a7b22736861323536223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c2273697a65223a32307d2c2266656174757265732e6a736f6e223a7b22736861323536223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2273697a65223a31307d7d2c2267656e6572617465644174223a22323032362d30312d30325430333a30343a30352e3030305a222c226b65794964223a22746573742d6b6579222c226d696e41707056657273696f6e223a22312e302e30222c22736368656d6156657273696f6e223a317d",
+  "signature": "dXfpAt+/jTUNGuVZ3A0syTUHAdnK3ZfArQYbIsJW/n/bjjtGbGN16I27KnjSipXGF0eQ+xhzeIvRGorUs0TBAA=="
+}

@@ -126,6 +126,17 @@ export async function validateSources(configDir) {
 
 // ---------- sign and verify ----------
 
+/** Resolves a manifest path inside dir; throws when it would leave dir. */
+export function resolveInside(dir, path) {
+  if (!/^[a-z0-9-]+(\/[a-z0-9-]+)*\.json$/.test(path) || path === 'manifest.json') {
+    throw new Error(`${path}: not an allowed file path`);
+  }
+  const base = resolve(dir);
+  const full = resolve(base, path);
+  if (!full.startsWith(base + sep)) throw new Error(`${path}: leaves the config directory`);
+  return full;
+}
+
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
 /** Copies the publishable sources to outDir and writes the signed manifest.json. */
@@ -174,7 +185,8 @@ export async function verifyDist(dir, publicKey) {
   if (!ok) return ['manifest.json: signature does not match the public key'];
 
   for (const [path, entry] of Object.entries(manifest.files)) {
-    const full = join(dir, path);
+    let full;
+    try { full = resolveInside(dir, path); } catch (e) { errors.push(e.message); continue; }
     if (!existsSync(full)) { errors.push(`${path}: listed in the manifest but missing`); continue; }
     const bytes = readFileSync(full);
     if (sha256(bytes) !== entry.sha256 || bytes.length !== entry.size) errors.push(`${path}: hash differs from the manifest`);
