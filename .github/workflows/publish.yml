@@ -1,0 +1,67 @@
+name: Publish
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.check.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run validate
+      - run: npm test
+      - name: Check that the signing secret exists
+        id: check
+        env:
+          CONFIG_SIGNING_KEY: ${{ secrets.CONFIG_SIGNING_KEY }}
+        run: |
+          if [ -z "$CONFIG_SIGNING_KEY" ]; then
+            echo "::warning title=Not published::The secret CONFIG_SIGNING_KEY is not set. Nothing was signed or published. See README, section 'First-time setup'."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Sign
+        if: steps.check.outputs.signed == 'true'
+        env:
+          CONFIG_SIGNING_KEY: ${{ secrets.CONFIG_SIGNING_KEY }}
+        run: node tools/config.mjs sign --config-version "${{ github.run_number }}"
+      - name: Verify the signed output with the key's public half
+        if: steps.check.outputs.signed == 'true'
+        env:
+          CONFIG_SIGNING_KEY: ${{ secrets.CONFIG_SIGNING_KEY }}
+        run: node tools/config.mjs verify --public-key "$(node tools/config.mjs public-key)"
+      - name: Upload the signed files
+        if: steps.check.outputs.signed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: sign
+    if: needs.sign.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "drivers": [
+    {
+      "driverId": "ftms",
+      "family": "Fitness Machine Service",
+      "kind": "TRAINER",
+      "minScore": 10,
+      "rules": [
+        { "type": "service", "value": "00001826-0000-1000-8000-00805f9b34fb", "weight": 10 }
+      ]
+    },
+    {
+      "driverId": "ble-sensors",
+      "family": "Standard cycling sensors",
+      "kind": "SENSOR",
+      "minScore": 10,
+      "rules": [
+        { "type": "service", "value": "00001816-0000-1000-8000-00805f9b34fb", "weight": 10 },
+        { "type": "service", "value": "00001818-0000-1000-8000-00805f9b34fb", "weight": 10 },
+        { "type": "service", "value": "0000180d-0000-1000-8000-00805f9b34fb", "weight": 10 }
+      ]
+    }
+  ],
+  "unknownBikeHints": []
+}

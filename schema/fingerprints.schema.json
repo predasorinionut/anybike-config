@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://predasorinionut.github.io/anybike-config/schema/fingerprints.schema.json",
+  "title": "Recognition rules",
+  "description": "Additive schema: unknown properties are allowed, and an app skips entries it cannot read (CFG-05).",
+  "type": "object",
+  "required": ["schemaVersion", "drivers"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "drivers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["driverId", "family", "kind", "minScore", "rules"],
+        "properties": {
+          "driverId": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "family": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["EBIKE", "TRAINER", "SENSOR"] },
+          "minAppVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+          "minScore": { "type": "integer", "minimum": 1 },
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["type", "value", "weight"],
+              "properties": {
+                "type": { "enum": ["service", "namePrefix", "manufacturerId"] },
+                "value": { "type": "string", "minLength": 1 },
+                "weight": { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "unknownBikeHints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "textKey"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "textKey": { "type": "string", "minLength": 1 },
+          "minAppVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://predasorinionut.github.io/anybike-config/schema/manifest.schema.json",
+  "title": "Config manifest",
+  "type": "object",
+  "required": ["schemaVersion", "configVersion", "minAppVersion", "generatedAt", "keyId", "files", "signature"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "configVersion": { "type": "integer", "minimum": 1, "description": "Grows with every published config." },
+    "minAppVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$", "description": "Oldest app version that may use this config." },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "keyId": { "type": "string", "pattern": "^[a-z0-9-]{1,32}$", "description": "Identifies the signing key (current or next) for rotation." },
+    "files": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z0-9_./-]+\\.json$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["sha256", "size"],
+        "properties": {
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "size": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "signature": { "type": "string", "pattern": "^[A-Za-z0-9+/]{86}==$", "description": "Base64 Ed25519 signature over the canonical JSON of this object without this field." }
+  }
+}
