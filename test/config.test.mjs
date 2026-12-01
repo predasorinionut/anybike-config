@@ -82,7 +82,7 @@ describe('signing', () => {
     assert.deepEqual(await verifyDist(out, keys.publicKey), []);
     const manifest = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'));
     assert.deepEqual(Object.keys(manifest.files).sort(), [
-      'drivers/ble-sensors.json', 'drivers/ftms.json', 'features.json', 'fingerprints.json', 'texts/en.json', 'texts/ro.json',
+      'drivers/ble-sensors.json', 'drivers/ftms.json', 'features.json', 'fingerprints.json', 'texts/en.json', 'texts/ro.json', 'unknown-bike-hints.json',
     ]);
     assert.equal(manifest.configVersion, 7);
     assert.equal(manifest.files['meta.json'], undefined);
@@ -169,8 +169,10 @@ describe('fingerprints', () => {
     assert.deepEqual(await write('fp-ok', [
       entry({ serviceUuids: ['1826', '00001826-0000-1000-8000-00805f9b34fb'], namePattern: null, manufacturerId: null }, { future: 1 }),
       entry({ serviceUuids: null, namePattern: '^Foo', manufacturerId: 89 }, { minAppVersion: '1.2.0' }),
-      { unknownBikeHint: { namePattern: '^Bar' } },
     ]), []);
+  });
+  test('a hint object inside fingerprints.json is rejected', async () => {
+    assert.notDeepEqual(await write('fp-hint', [{ unknownBikeHint: { namePattern: '^Bar' } }]), []);
   });
   test('a malformed UUID or a missing priority is rejected', async () => {
     assert.notDeepEqual(await write('fp-bad-uuid', [entry({ serviceUuids: ['18'] })]), []);
@@ -178,6 +180,24 @@ describe('fingerprints', () => {
   });
   test('the object form of the earlier draft is rejected', async () => {
     assert.notDeepEqual(await write('fp-object', { drivers: [] }), []);
+  });
+});
+
+describe('unknown-bike hints', () => {
+  const write = async (name, data) => {
+    const dir = freshSources(name);
+    writeFileSync(join(dir, 'unknown-bike-hints.json'), JSON.stringify(data));
+    return validateSources(dir);
+  };
+  test('hints with optional and unknown properties are accepted', async () => {
+    assert.deepEqual(await write('h-ok', [
+      { namePattern: '^Bar' },
+      { namePattern: 'Baz', textKey: 'unk.baz', minAppVersion: '1.2.0', future: true },
+    ]), []);
+  });
+  test('a hint without namePattern, or an object form, is rejected', async () => {
+    assert.notDeepEqual(await write('h-no-pattern', [{ textKey: 'x' }]), []);
+    assert.notDeepEqual(await write('h-object', { hints: [] }), []);
   });
 });
 

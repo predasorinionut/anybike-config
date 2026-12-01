@@ -2,49 +2,30 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://predasorinionut.github.io/anybike-config/schema/fingerprints.schema.json",
   "title": "Recognition rules",
-  "description": "Top-level array, as in docs/architecture.md. Each matching criterion adds to a score, the highest score wins and priority breaks ties. Additive schema: unknown properties are allowed, and an app skips entries it cannot read (CFG-05). Entries of the second kind are hints for the unknown-bike flow (UNK-01).",
+  "description": "Top-level array of recognition rules, as in docs/architecture.md. Each matching criterion adds to a score, the highest score wins and priority breaks ties. Additive schema: unknown properties are allowed, and an app skips entries it cannot read (CFG-05). Hints for the unknown-bike flow are in unknown-bike-hints.json.",
   "type": "array",
   "items": {
-    "anyOf": [
-      {
+    "type": "object",
+    "required": ["driverId", "priority", "match"],
+    "properties": {
+      "driverId": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+      "priority": { "type": "integer" },
+      "minAppVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+      "match": {
         "type": "object",
-        "required": ["driverId", "priority", "match"],
         "properties": {
-          "driverId": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-          "priority": { "type": "integer" },
-          "minAppVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
-          "match": {
-            "type": "object",
-            "properties": {
-              "serviceUuids": {
-                "type": ["array", "null"],
-                "items": {
-                  "type": "string",
-                  "pattern": "^([0-9A-Fa-f]{4}|[0-9A-Fa-f]{8}|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})$",
-                  "description": "16-bit (\"1826\"), 32-bit or 128-bit UUID."
-                }
-              },
-              "namePattern": { "type": ["string", "null"], "description": "Regular expression for the advertised name." },
-              "manufacturerId": { "type": ["integer", "null"], "minimum": 0, "maximum": 65535 }
+          "serviceUuids": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string",
+              "pattern": "^([0-9A-Fa-f]{4}|[0-9A-Fa-f]{8}|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})$",
+              "description": "16-bit (\"1826\"), 32-bit or 128-bit UUID."
             }
-          }
-        }
-      },
-      {
-        "type": "object",
-        "required": ["unknownBikeHint"],
-        "properties": {
-          "minAppVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
-          "unknownBikeHint": {
-            "type": "object",
-            "required": ["namePattern"],
-            "properties": {
-              "namePattern": { "type": "string", "minLength": 1 },
-              "textKey": { "type": "string" }
-            }
-          }
+          },
+          "namePattern": { "type": ["string", "null"], "description": "Regular expression for the advertised name." },
+          "manufacturerId": { "type": ["integer", "null"], "minimum": 0, "maximum": 65535 }
         }
       }
-    ]
+    }
   }
 }

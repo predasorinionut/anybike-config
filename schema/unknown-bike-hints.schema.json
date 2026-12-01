@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://predasorinionut.github.io/anybike-config/schema/unknown-bike-hints.schema.json",
+  "title": "Unknown-bike hints",
+  "description": "Top-level array. A device that matches no fingerprint but whose advertised name matches a hint goes to the unknown-bike flow (UNK-01). Additive schema: unknown properties are allowed, and an app skips entries it cannot read (CFG-05).",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["namePattern"],
+    "properties": {
+      "namePattern": { "type": "string", "minLength": 1, "description": "Regular expression for the advertised name." },
+      "textKey": { "type": "string" },
+      "minAppVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" }
+    }
+  }
+}

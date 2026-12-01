@@ -8,7 +8,7 @@ This repository is public. Nothing in it may be secret or personal: no keys, no 
 
 | Path | Contents |
 | --- | --- |
-| `config/` | Sources: `fingerprints.json`, `features.json`, `drivers/<id>.json`, `texts/<lang>.json`, and `meta.json` (minimum app version and key id; used for signing, never published) |
+| `config/` | Sources: `fingerprints.json` (a plain array of rules), `unknown-bike-hints.json`, `features.json`, `drivers/<id>.json`, `texts/<lang>.json`, and `meta.json` (minimum app version and key id; used for signing, never published) |
 | `schema/` | JSON Schemas, draft 2020-12, one per file type, plus the manifest |
 | `tools/` | The signing tool (`config.mjs`) and its library |
 | `test/` | Tool tests |
@@ -67,8 +67,10 @@ Done once, by the repository owner, on the Mac. Nothing here is automated, and n
 
    ```
    cd anybike-config && npm ci
-   node tools/config.mjs keygen --private-stdout | gh secret set CONFIG_SIGNING_KEY --repo predasorinionut/anybike-config
+   node tools/config.mjs keygen --private-stdout | gh secret set CONFIG_SIGNING_KEY --env config-signing --repo predasorinionut/anybike-config
    ```
+
+   The secret lives in the `config-signing` environment, which allows deployments from `main` only, so a workflow run from another branch cannot read it. The environment already exists; if it does not, create it with a deployment branch policy limited to `main` (Settings, Environments) before setting the secret.
 
 2. Copy the public key printed on the terminal (`public key: ...`) and give it to the app repository, which embeds it.
 3. In the repository settings, Pages, set Source to "GitHub Actions".
