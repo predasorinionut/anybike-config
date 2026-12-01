@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "ftms",
+  "enabled": true,
+  "allowedFrames": [],
+  "pairingSteps": [],
+  "tolerances": {}
+}

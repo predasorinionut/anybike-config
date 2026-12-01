@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://predasorinionut.github.io/anybike-config/schema/meta.schema.json",
+  "title": "Publishing metadata (never published)",
+  "type": "object",
+  "required": ["minAppVersion", "keyId"],
+  "properties": {
+    "minAppVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "keyId": { "type": "string", "pattern": "^[a-z0-9-]{1,32}$" }
+  }
+}

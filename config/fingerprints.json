@@ -1,0 +1,12 @@
+[
+  {
+    "driverId": "ftms",
+    "priority": 20,
+    "match": { "serviceUuids": ["1826"], "namePattern": null, "manufacturerId": null }
+  },
+  {
+    "driverId": "ble-sensors",
+    "priority": 10,
+    "match": { "serviceUuids": ["1816", "1818", "180D"], "namePattern": null, "manufacturerId": null }
+  }
+]

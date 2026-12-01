@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "autoPauseDelaySeconds": 5,
+  "dashboardTileOrder": ["speed", "cadence", "power", "heart_rate", "battery"],
+  "flags": {}
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://predasorinionut.github.io/anybike-config/schema/driver.schema.json",
+  "title": "Driver configuration (drivers/<id>.json)",
+  "description": "Additive schema (CFG-05). allowedFrames are the only frames the app may write to the device, together with the driver spec.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "enabled"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Must equal the file name." },
+    "enabled": { "type": "boolean", "description": "Kill switch (CFG-04)." },
+    "disabledTextKey": { "type": "string", "description": "Text shown to the rider when enabled is false." },
+    "minAppVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "allowedFrames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "hex"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$" }
+        }
+      }
+    },
+    "pairingSteps": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Text keys." },
+    "assistLabels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "label"],
+        "properties": {
+          "index": { "type": "integer", "minimum": 0 },
+          "label": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "fieldMappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["capability", "source"],
+        "properties": {
+          "capability": { "type": "string", "pattern": "^[A-Z_]+$" },
+          "source": { "type": "string", "minLength": 1 },
+          "scale": { "type": "number" },
+          "offset": { "type": "number" },
+          "minAppVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" }
+        }
+      }
+    },
+    "tolerances": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["min", "max"],
+        "properties": { "min": { "type": "number" }, "max": { "type": "number" } }
+      }
+    }
+  }
+}

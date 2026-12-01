@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://predasorinionut.github.io/anybike-config/schema/texts.schema.json",
+  "title": "Text overrides (texts/<lang>.json)",
+  "type": "object",
+  "required": ["schemaVersion", "lang", "strings"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "lang": { "type": "string", "pattern": "^[a-z]{2}$", "description": "Must equal the file name." },
+    "strings": { "type": "object", "additionalProperties": { "type": "string" } }
+  }
+}
